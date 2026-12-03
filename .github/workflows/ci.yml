@@ -1,0 +1,36 @@
+name: Android Source Validation
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate Android native project structure
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Validate expected source files
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test -f DirtyCow/Android.mk
+          test -f DirtyCow/dirtycow.c
+          test -f DirtyCow/run-as.c
+
+          grep -q 'LOCAL_MODULE := dirtycow' DirtyCow/Android.mk
+          grep -q 'LOCAL_MODULE := run-as' DirtyCow/Android.mk
+
+          echo "Native project files and Android.mk module declarations are present."
+
+      - name: Check patch whitespace
+        run: git show --check --oneline HEAD
